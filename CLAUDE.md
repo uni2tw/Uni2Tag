@@ -8,7 +8,6 @@ Uni2Tag：.NET 6 WPF 的 MP3 / 音訊檔名與 Tag 管理工具（原 WhatName�
 - 回報時明確寫出「哪些沒測到」（例如 Win7 實機、真實 FLAC / Opus / m4a 檔、高 DPI、效能）。
 - 不主動把截圖傳給使用者；使用者要求才給。自己驗證時可截圖來看，平常以 UI Automation 取值與文字回報。
 - 測試用的暫存檔、暫存資料夾、測試程序用完要清掉。
-- **新功能先評估**：先說明做法、風險與有疑問的假設，使用者同意再動手；使用者已明確要求的小修正可直接做。
 
 ## 慣例
 - 檔案一律 **CRLF**、**UTF-8 無 BOM**。
@@ -24,12 +23,26 @@ dotnet build -c Release                      # 輸出 bin\Release\net6.0-windows
 - 執行中的 exe 會鎖住輸出檔（MSB3021）：請使用者關閉，或用 `-o` 建到暫存資料夾。
 - 單檔版首次啟動會自解壓，較慢；Win7 需 SP1 + KB4474419（尚未實機驗證）。
 
-## 版本與 git
-- 版號唯一來源：`Uni2Tag.csproj` 的 `Version` / `AssemblyVersion` / `FileVersion`；標題列顯示 `Uni2Tag x.y.z.w`。
-- 發版：改版號 → `CHANGELOG.md` 最上方補一節 → commit → 打 tag `vX.Y.Z.W`。
-- 遠端 `origin` = https://github.com/uni2tw/Uni2Tag.git，分支 `main`。commit / push / tag 只在使用者要求時才做，不 force push。
-- commit 訊息第一行簡短說明，結尾加上 `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`。
-- push 後用 `git ls-remote --heads origin <分支>`（tag 用 `--tags`）確認遠端確實有。
+## 版本與分支流程
+版號唯一來源：`Uni2Tag.csproj` 的 `Version` / `AssemblyVersion` / `FileVersion`（`Version` 三段，例如 `1.0.1`；`AssemblyVersion` / `FileVersion` 補第四段 `.0`），標題列顯示 `Uni2Tag x.y.z`。
+版號規則：修 bug 加第三段、新功能加第二段、大改版加第一段。
+一個版本一個分支，分支名就是版本號（例如 `1.0.1`）。遠端 `origin` = https://github.com/uni2tw/Uni2Tag.git。
+
+1. **新功能先評估**：先說明做法、風險、有疑問的假設，等使用者說「開 X.Y.Z 做」才動手。使用者已明確要求的小修正可直接做。
+2. 「開 X.Y.Z 做」→ 從最新的 `main` 建立分支 `X.Y.Z`。
+   - 上一個分支還有未 commit 的變更時，不要開新分支，先請使用者 commit。
+3. 修改時一併更新：
+   - `Uni2Tag.csproj` 的三個版號欄位（`Version` 三段、其餘補 `.0`）
+   - `CHANGELOG.md` 最上方加一節（`## X.Y.Z`，條列變更）
+   - 功能有變動時同步更新 `README.md`、`Task.md`
+4. **不直接 commit 到 `main`**，也不 force push。
+5. 使用者說「簽入 X.Y.Z 並推上去」（或「commit X.Y.Z 然後 push」）才 commit 並 push：
+   - commit 訊息第一行 `X.Y.Z 簡短說明`，結尾加上
+     `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`
+   - push 後用 `git ls-remote --heads origin X.Y.Z` 確認遠端有這個分支
+   - 回覆附上 PR 連結 `https://github.com/uni2tw/Uni2Tag/pull/new/X.Y.Z`（PR 由使用者自己開、自己合併）
+6. 使用者說「我合併了 切回main 拉最新」→ `git checkout main`、`git pull`，回報合併 commit 與 `git stash list`。
+7. tag（`vX.Y.Z`）只在使用者要求時，在合併後的 `main` 上打並推送，推送後用 `git ls-remote --tags origin` 確認。
 
 ## 架構
 - `MainWindow`：目錄樹 + 檔案清單 + 檔名格式下拉（範本驅動，`Services/FilenameFormats.cs`，設定存 `Uni2Tag.ini`）。

@@ -1,7 +1,7 @@
 # Uni2Tag（原 WhatName，WPF 重寫版）
 
 原作者 unicorn (uni2) 約 2001 年以 Borland C++ Builder 寫成 WhatName（MP3 檔名 / Tag 管理工具），現更名 Uni2Tag，以 .NET 6 + WPF 重寫。專案資料夾、命名空間、exe 皆為 `Uni2Tag`。
-版本紀錄見 [CHANGELOG.md](CHANGELOG.md)；目前版號 1.0.0.0（改版號只需改 `Uni2Tag.csproj`，標題列會自動顯示）。
+版本紀錄見 [CHANGELOG.md](CHANGELOG.md)；目前版號 1.0.1（改版號只需改 `Uni2Tag.csproj`，標題列會自動顯示）。
 舊版原始碼在上一層目錄（Big5 編碼），僅供參考。
 
 ## 為什麼重寫

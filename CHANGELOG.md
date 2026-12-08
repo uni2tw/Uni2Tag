@@ -1,7 +1,11 @@
 # 版本紀錄
 
-版號寫在 `Uni2Tag.csproj`（`Version` / `AssemblyVersion` / `FileVersion`），標題列顯示為「Uni2Tag 1.0.0.0」。
-發版時：改版號 → 在最上方補一節 → commit → 打 tag（例如 `v1.0.1.0`）。
+版號寫在 `Uni2Tag.csproj`（`Version` / `AssemblyVersion` / `FileVersion`），標題列顯示為「Uni2Tag x.y.z」。
+一版一分支（分支名即版號）：改版號 → 在最上方補一節 → commit → push → 由使用者開 PR 合併；tag 在合併後的 `main` 上打（例如 `v1.0.1`）。版號三段：修 bug 加第三段、新功能加第二段、大改版加第一段。
+
+## 1.0.1
+- 修正：進入 Tag 編輯器時，各檔案不同的作者／專輯等連動欄位被統一成第一首的值。
+- 新增 CLAUDE.md（開發規則、一版一分支流程）。
 
 ## 1.0.0.0
 - 首次納入版控。
