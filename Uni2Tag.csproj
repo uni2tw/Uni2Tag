@@ -9,10 +9,10 @@
     <LangVersion>latest</LangVersion>
     <NoWarn>$(NoWarn);NETSDK1138</NoWarn>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <!-- 版號唯一來源：改這裡，標題列與檔案屬性的版本資訊都會跟著變 -->
-    <Version>1.0.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <!-- 版號唯一來源：改這裡（Version 三段；Assembly/FileVersion 補第四段 .0），標題列與檔案屬性的版本資訊都會跟著變 -->
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>

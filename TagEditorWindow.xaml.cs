@@ -108,8 +108,17 @@ public partial class TagEditorWindow : Window
         if (ctrl == null || !_keys.TryGetValue(ctrl, out var key)) return;
 
         bool isV1 = _v1Controls.Contains(ctrl);
+        var before = _current.Info.Clone();
         FieldsToCurrent();
         if (isV1) UpdateV1Warning();
+
+        // 值其實沒變就不是「使用者編輯」：可編輯下拉的文字框是樣板套用後才建立，那時會補發一次 TextChanged，
+        // 若當成編輯處理，會把第一首的值連動套到所有檔案。
+        if (isV1)
+        {
+            if (before.V1 == null || _current.Info.V1 == null || !FieldChanged(before.V1, _current.Info.V1, key)) return;
+        }
+        else if (!FieldChanged(before, _current.Info, key)) return;
         if (!TagLinkPrefs.Get(key)) return;
 
         foreach (var r in _rows)
@@ -122,6 +131,30 @@ public partial class TagEditorWindow : Window
             else CopyField(_current.Info, r.Info, key);
         }
     }
+
+    static bool FieldChanged(AudioTagInfo a, AudioTagInfo b, string key)
+    {
+        var tmp = a.Clone();
+        CopyField(b, tmp, key);
+        return !FieldEquals(a, tmp, key);
+    }
+
+    static bool FieldEquals(AudioTagInfo a, AudioTagInfo b, string key) => key switch
+    {
+        "Track" => a.Track == b.Track,
+        "Title" => a.Title == b.Title,
+        "Artist" => a.Artist == b.Artist,
+        "Album" => a.Album == b.Album,
+        "Year" => a.Year == b.Year,
+        "Genre" => a.Genre == b.Genre,
+        "Comment" => a.Comment == b.Comment,
+        "AlbumArtist" => a.AlbumArtist == b.AlbumArtist,
+        "Disc" => a.Disc == b.Disc,
+        "DiscCount" => a.DiscCount == b.DiscCount,
+        "Composer" => a.Composer == b.Composer,
+        "Copyright" => a.Copyright == b.Copyright,
+        _ => true,
+    };
 
     static void CopyField(AudioTagInfo s, AudioTagInfo d, string key)
     {
