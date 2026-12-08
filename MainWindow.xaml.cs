@@ -201,8 +201,7 @@ public partial class MainWindow : Window
                 _files.Add(item);
             }
             if (_initDone && CoBoxType.SelectedIndex < 0 && _formats.Count > 0) CoBoxType.SelectedIndex = 0; // 觸發套用
-            else if (_initDone && CoBoxType.SelectedIndex >= 0) ApplyFormat(); // 啟動時還原的格式只選取、不套用，避免一開啟就全是未儲存的更改
-        }
+            else if (_initDone && CoBoxType.SelectedIndex >= 0) ApplyFormat();        }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
         {
             Say(ex.Message);
@@ -479,7 +478,9 @@ public partial class MainWindow : Window
             if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) continue;
             SelectPath(dir);
             if (_currentDir != null) break;
-        }        _initDone = true;
+        }
+        _initDone = true;
+        ApplyFormat();   // 還原上次的檔名格式後，一併套用到目前清單（下拉顯示什麼，更改檔名就是什麼）
     }
 
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
