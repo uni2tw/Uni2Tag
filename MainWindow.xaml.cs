@@ -132,7 +132,7 @@ public partial class MainWindow : Window
 
     static void SetIcon(TreeViewItem n, ImageSource? src)
     {
-        if (n.Header is StackPanel { Children: [Image img, ..] } && src != null) img.Source = src;
+        if (n.Header is StackPanel { Children.Count: > 0 } sp && sp.Children[0] is Image img && src != null) img.Source = src;
     }
 
     /// <summary>在樹中逐層展開並選取指定路徑。</summary>

@@ -22,6 +22,8 @@ dotnet build -c Release                      # 輸出 bin\Release\net6.0-windows
 ```
 - 執行中的 exe 會鎖住輸出檔（MSB3021）：請使用者關閉，或用 `-o` 建到暫存資料夾。
 - 單檔版首次啟動會自解壓，較慢；Win7 需 SP1 + KB4474419（尚未實機驗證）。
+- 語法限 C# 10（`LangVersion` 固定 10.0），不要用 C# 11（清單模式 `[..]`、原始字串 `"""`、`required` 等）：使用者的 Win7 機器只能用 .NET 6 SDK。
+- Win7 機器若同時裝了 .NET 7 SDK，`dotnet build` 會因 GC 無法初始化而吃光記憶體：請在該機器的專案資料夾放本機用的 `global.json`（已列入 `.gitignore`，不進版控），例如 `dotnet new globaljson --sdk-version 6.0.321 --roll-forward latestFeature`。
 
 ## 版本與分支流程
 版號唯一來源：`Uni2Tag.csproj` 的 `Version` / `AssemblyVersion` / `FileVersion`（`Version` 三段，例如 `1.0.1`；`AssemblyVersion` / `FileVersion` 補第四段 `.0`），標題列顯示 `Uni2Tag x.y.z`。
