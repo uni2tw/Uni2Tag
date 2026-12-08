@@ -1,0 +1,22 @@
+<Window x:Class="Uni2Tag.FormatSetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="檔名格式設定" Width="300" Height="390" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Microsoft Sans Serif, PMingLiU" FontSize="11">
+    <DockPanel>
+        <Button DockPanel.Dock="Bottom" Content="確定" Width="80" Height="24" Margin="6" HorizontalAlignment="Right"
+                IsDefault="True" Click="Ok_Click"/>
+        <TextBox DockPanel.Dock="Bottom" Height="172" IsReadOnly="True" Background="{x:Static SystemColors.ControlBrush}"
+                 BorderThickness="1" Padding="4" VerticalScrollBarVisibility="Auto"
+                 Text="%T - 音軌標題(必需的)&#13;&#10;%A - 歌手&#13;&#10;%L - 專輯名稱&#13;&#10;%Y - 出版年份&#13;&#10;%G - 類型&#13;&#10;%N, %n - 音軌編號&#13;&#10;%I - 清單流水號&#13;&#10;%O - 原檔名開頭的數字 (如 602)&#13;&#10;%F - 原檔名 (不含副檔名)&#13;&#10;&#13;&#10;可直接在表格中新增、修改，選取一列按 Delete 刪除。&#13;&#10;範本留空 = 不變更檔名。"/>
+        <DataGrid x:Name="Grid" AutoGenerateColumns="False" CanUserAddRows="True" CanUserDeleteRows="True"
+                  CanUserSortColumns="False" HeadersVisibility="Column" GridLinesVisibility="All"
+                  Background="White" BorderThickness="1">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="130"/>
+                <DataGridTextColumn Header="Format" Binding="{Binding Format}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>
