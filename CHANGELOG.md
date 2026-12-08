@@ -3,6 +3,11 @@
 版號寫在 `Uni2Tag.csproj`（`Version` / `AssemblyVersion` / `FileVersion`），標題列顯示為「Uni2Tag x.y.z」。
 一版一分支（分支名即版號）：改版號 → 在最上方補一節 → commit → push → 由使用者開 PR 合併；tag 在合併後的 `main` 上打（例如 `v1.0.1`）。版號三段：修 bug 加第三段、新功能加第二段、大改版加第一段。
 
+## 1.0.3
+- 新增單元測試專案 `tests/Uni2Tag.Tests`（xUnit，67 個測試）：檔名範本、FileItem、舊編碼（GBK / Big5 / UTF-8）偵測、繁簡轉換、ID3v1 GBK / Big5 寫入與截斷、連動偏好、MP3 與 FLAC 的 Tag 讀寫。
+- 主專案排除 `tests\**`，避免測試程式碼被編進主程式。
+- 待辦清單整理：勾掉已完成項目，確認不需要的功能移到 Task.md 的「決定不做」。
+
 ## 1.0.2
 - 修正：改寫 C# 11 清單模式語法，.NET 6 SDK 也能建置（Win7 開發機）。
 - `LangVersion` 固定為 10.0，避免再用到 .NET 6 SDK 編不過的語法。

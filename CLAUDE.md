@@ -58,7 +58,10 @@ dotnet build -c Release                      # 輸出 bin\Release\net6.0-windows
 - 相依：TagLibSharp 2.3.0、OpenCCNET 1.1.0（需字典資源，單檔發佈靠 `IncludeAllContentForSelfExtract`）。
 
 ## 測試方式
-- 沒有單元測試專案；以 UI Automation（AutomationId = `x:Name`）驅動 WPF 視窗，搭配 `PrintWindow` 截圖驗證。
+- 單元測試：`dotnet test tests/Uni2Tag.Tests`（xUnit，net6.0-windows，C# 10）。改到檔名範本、Tag 讀寫、編碼偵測、繁簡轉換等核心邏輯時，要補或更新測試，並確認全部通過。
+  - 測試用合成的最小 MP3 / FLAC（`TestHelpers.cs` 的 `Synth`），不依賴真實音樂檔；類別使用靜態狀態，所以關閉平行執行。
+  - 測試專案在 `tests\` 底下，主專案以 `DefaultItemExcludes` 排除它。
+- UI 以 UI Automation（AutomationId = `x:Name`）驅動 WPF 視窗，搭配 `PrintWindow` 截圖驗證。
 - 一律設 `UNI2TAG_DATA` 指向暫存資料夾，避免動到使用者設定；樣本檔先複製到暫存資料夾再改，不要動原檔。
 - 樣本在 `..\Samples`（使用者的測試資料，GBK 舊式 Tag，檔案也帶 APE tag），不納入版控。
 - 本機視窗約 21 秒才出現（單檔與多檔版皆然），自動化等待要夠久。

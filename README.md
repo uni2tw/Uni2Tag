@@ -1,7 +1,7 @@
 # Uni2Tag（原 WhatName，WPF 重寫版）
 
 原作者 unicorn (uni2) 約 2001 年以 Borland C++ Builder 寫成 WhatName（MP3 檔名 / Tag 管理工具），現更名 Uni2Tag，以 .NET 6 + WPF 重寫。專案資料夾、命名空間、exe 皆為 `Uni2Tag`。
-版本紀錄見 [CHANGELOG.md](CHANGELOG.md)；目前版號 1.0.2（改版號只需改 `Uni2Tag.csproj`，標題列會自動顯示）。
+版本紀錄見 [CHANGELOG.md](CHANGELOG.md)；目前版號 1.0.3（改版號只需改 `Uni2Tag.csproj`，標題列會自動顯示）。
 舊版原始碼在上一層目錄（Big5 編碼），僅供參考。
 
 ## 為什麼重寫
@@ -82,12 +82,9 @@ dotnet publish .\Uni2Tag -c Release -r win-x64 --self-contained true -p:PublishS
 - **APE / MPC**：讀寫 APEv2 Tag（UTF-8），專輯作者、碟號也支援。有 APE Tag 時不做 GBK / Big5 修正；檔尾若另帶 ID3v1，含中文時會移除（驗證時 ID3v1 確實被移除）；少數只有 ID3 的舊 .mpc 視同 MP3 處理並做舊編碼修正。以手工組出的最小 .mpc（SV7）與 .ape（3.99 以上檔頭）驗證寫入、讀回、清除、重複存檔，尚未用真實檔案實測。WavPack（.wv）同為 APE Tag，但未列入支援清單。
 - **MP4（.m4a / .m4b）**：讀寫 iTunes atoms（曲名 ©nam、演出者 ©ART、專輯 ©alb、年 ©day、分類 ©gen、備註 ©cmt、作曲 ©wrt、版權 cprt、曲目 trkn），文字為 UTF-8，不做 GBK / Big5 修正。目前以手工組出的最小 m4a 驗證（開檔、寫入、讀回、重複存檔），尚未用真實檔案實測；封面（covr）、Album Artist（aART）、碟號（disk）、自訂 ---- atom 尚未處理。.mp4 影片檔不列入音訊副檔名。
 
-## 尚未移植（選單中為灰色）
-- 完整設定頁（目前僅有檔名格式編輯器）、Playlist / M3U 輸出、XML 匯出、HTML 清單、複製目錄結構
-- 從剪貼簿貼上（轉換自 AMG / Cddb / Amazon）
-- 說明、最新版本檢查
-- 語系檔（cht / eng）
+## 尚未移植
 - APE / OGG / M4A 的分頁式 Tag 編輯（目前以單一表單編輯，由 TagLib 自動對應格式）
+- 其餘待辦見 [Task.md](Task.md)；設定頁、語系檔、M3U / XML / HTML 輸出、AMG / Cddb 貼上等舊版功能已決定不做。
 
 ## 已知差異
 - 清單空白處沒有延伸格線；目錄樹連接線已是 1 像素點線（依螢幕 DPI 調整線寬），沒有子資料夾的節點不顯示 +（展開節點時才逐一偵測子資料夾，略過隱藏 / 系統資料夾）；選取列文字固定為反白色。
@@ -102,9 +99,11 @@ Uni2Tag/
   FormatSetupWindow.xaml(.cs) 檔名格式編輯器
   Services/                   TagService、Tags/（ITagHandler、Id3 / Flac / Generic 處理器）、LegacyTextDecoder、ChineseConverter、ShellIcons、FileItem、AudioTagInfo、AppSettings、FilenameFormats
   Assets/                     從舊版 dfm 抽出的工具列圖示與程式圖示
+  tests/Uni2Tag.Tests/        單元測試（xUnit；dotnet test tests/Uni2Tag.Tests）
   README.md / Task.md         功能說明 / 待辦清單
 ```
 
 ## 維護約定
 - 新增或變更功能時，同步更新本文件的「目前功能」與「尚未移植」，並在 Task.md 勾選完成項目。
 - 檔案編碼 UTF-8（無 BOM）、換行 CRLF。
+- 核心邏輯（檔名範本、Tag 讀寫、編碼偵測、繁簡轉換）有單元測試，修改後請執行 `dotnet test tests/Uni2Tag.Tests`。
