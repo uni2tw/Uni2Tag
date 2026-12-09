@@ -270,6 +270,16 @@
             </Grid>
         </ContentControl>
 
+        <!-- 壓縮檔模式提示列 -->
+        <Border x:Name="ArchiveBar" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,4,0,0" Padding="6,3"
+                Background="#FFFFE1" BorderThickness="1" BorderBrush="{x:Static SystemColors.ControlDarkBrush}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="放棄" Width="60" Height="22" Margin="6,0,0,0" Click="ArchiveDiscard_Click"/>
+                <Button DockPanel.Dock="Right" Content="輸出到資料夾" Height="22" Padding="10,0" Click="ArchiveExport_Click"/>
+                <TextBlock x:Name="TxtArchive" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
         <!-- 主區 -->
         <ContentControl Margin="0,0,0,0" Style="{StaticResource Lowered}">
             <Grid Margin="0">

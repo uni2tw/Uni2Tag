@@ -74,7 +74,7 @@ public partial class MainWindow : Window
         return $"{label} ({letter})";
     }
 
-    static TreeViewItem MakeNode(string header, string path, ImageSource? icon = null)
+    TreeViewItem MakeNode(string header, string path, ImageSource? icon = null)
     {
         var img = new Image { Source = icon ?? ShellIcons.Folder, Width = 16, Height = 16, Margin = new Thickness(0, 0, 3, 0) };
         var text = new TextBlock { Text = header, VerticalAlignment = VerticalAlignment.Center };
@@ -83,7 +83,8 @@ public partial class MainWindow : Window
         panel.Children.Add(text);
 
         var n = new TreeViewItem { Header = panel, Tag = path };
-        if (HasVisibleSubdir(path)) n.Items.Add(null); // 有子資料夾才放佔位（顯示 +），展開時才載入
+        // 有子資料夾（或壓縮檔）才放佔位（顯示 +），展開時才載入；壓縮檔解開的暫存區不再列出壓縮檔
+        if (HasVisibleSubdir(path) || (SessionFor(path) == null && HasArchive(path))) n.Items.Add(null);
         n.Expanded += Node_Expanded;
         n.Collapsed += Node_Collapsed;
         return n;
@@ -102,16 +103,43 @@ public partial class MainWindow : Window
         return false;
     }
 
-    static void Node_Expanded(object sender, RoutedEventArgs e)
+    /// <summary>資料夾裡是否有壓縮檔（zip / 7z / rar，略過隱藏 / 系統檔）；讀不到的資料夾視為沒有。</summary>
+    static bool HasArchive(string path)
+    {
+        try
+        {
+            return Directory.EnumerateFiles(path).Any(f => ArchiveService.IsArchive(f) &&
+                (new FileInfo(f).Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0);
+        }
+        catch (UnauthorizedAccessException) { }
+        catch (IOException) { }
+        return false;
+    }
+
+    void Node_Expanded(object sender, RoutedEventArgs e)
     {
         var n = (TreeViewItem)sender;
         if (e.OriginalSource != n) return; // 子節點展開的事件冒泡上來，忽略
+        if (IsArchiveNode(n))
+        {
+            // 壓縮檔節點：展開時才解壓；失敗或取消就收合回去
+            if (n.Items.Count == 1 && n.Items[0] == null && !EnsureExtracted(n))
+                Dispatcher.BeginInvoke(new Action(() => n.IsExpanded = false));
+            return;
+        }
         if (!IsDrive(n)) SetIcon(n, ShellIcons.FolderOpen);
         if (n.Items.Count != 1 || n.Items[0] != null) return;
         n.Items.Clear();
+        var path = (string)n.Tag;
+        AddChildFolders(n, path);
+        if (SessionFor(path) == null) AddChildArchives(n, path);
+    }
+
+    void AddChildFolders(TreeViewItem n, string path)
+    {
         try
         {
-            foreach (var dir in Directory.EnumerateDirectories((string)n.Tag).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
+            foreach (var dir in Directory.EnumerateDirectories(path).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
             {
                 var attr = new DirectoryInfo(dir).Attributes;
                 if ((attr & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue;
@@ -122,10 +150,24 @@ public partial class MainWindow : Window
         catch (IOException) { }
     }
 
+    void AddChildArchives(TreeViewItem n, string path)
+    {
+        try
+        {
+            foreach (var f in Directory.EnumerateFiles(path).Where(ArchiveService.IsArchive).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
+            {
+                if ((new FileInfo(f).Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue;
+                n.Items.Add(MakeArchiveNode(f));
+            }
+        }
+        catch (UnauthorizedAccessException) { }
+        catch (IOException) { }
+    }
+
     static void Node_Collapsed(object sender, RoutedEventArgs e)
     {
         var n = (TreeViewItem)sender;
-        if (e.OriginalSource == n && !IsDrive(n)) SetIcon(n, ShellIcons.Folder);
+        if (e.OriginalSource == n && !IsDrive(n) && !IsArchiveNode(n)) SetIcon(n, ShellIcons.Folder);
     }
 
     static bool IsDrive(TreeViewItem n) => n.Uid == "root";
@@ -170,7 +212,9 @@ public partial class MainWindow : Window
 
     void DirTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
-        if (e.NewValue is TreeViewItem n) LoadDirectory((string)n.Tag);
+        if (e.NewValue is not TreeViewItem n) return;
+        if (IsArchiveNode(n)) OpenArchiveNode(n);
+        else LoadDirectory((string)n.Tag);
     }
 
     // ───── 檔案清單 ─────
@@ -187,7 +231,7 @@ public partial class MainWindow : Window
     void LoadDirectory(string dir)
     {
         _currentDir = dir;
-        DirName.Text = dir;
+        DirName.Text = DisplayPath(dir);
         _files.Clear();
         _undo.Clear(); // 換目錄/重新載入後，舊目錄的改名紀錄不再適用
         var exts = CurrentExtensions();
@@ -206,6 +250,7 @@ public partial class MainWindow : Window
         {
             Say(ex.Message);
         }
+        UpdateArchiveBar();
         UpdateUndoState();
     }
 
@@ -224,7 +269,8 @@ public partial class MainWindow : Window
     {
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths || paths.Length == 0) return;
         var p = paths[0];
-        SelectPath(Directory.Exists(p) ? p : Path.GetDirectoryName(p)!);
+        if (File.Exists(p) && ArchiveService.IsArchive(p)) OpenArchiveFile(p);
+        else SelectPath(Directory.Exists(p) ? p : Path.GetDirectoryName(p)!);
     }
 
     // 欄寬隨清單寬度自動撐滿（原版 Column.AutoSize）
@@ -452,6 +498,7 @@ public partial class MainWindow : Window
 
     void Startup()
     {
+        ArchiveService.CleanStaleTemp();
         LegacyTextDecoder.Mode = _settings.LegacyEncoding;
         Uni2Tag.Services.Tags.Id3v1Writer.Mode = _settings.Id3v1WriteEncoding;
         TagLinkPrefs.Flags = _settings.TagLinks ??= new();
@@ -472,6 +519,7 @@ public partial class MainWindow : Window
 
         // 起始目錄：命令列參數 > 上次目錄 > 程式所在目錄 > C:\
         var arg = Environment.GetCommandLineArgs().Skip(1).FirstOrDefault();
+        string? argArchive = arg != null && File.Exists(arg) && ArchiveService.IsArchive(arg) ? Path.GetFullPath(arg) : null;
         string? argDir = arg == null ? null : (Directory.Exists(arg) ? arg : Path.GetDirectoryName(arg));
         foreach (var dir in new[] { argDir, _settings.LastPath, AppContext.BaseDirectory, @"C:\" })
         {
@@ -481,11 +529,14 @@ public partial class MainWindow : Window
         }
         _initDone = true;
         ApplyFormat();   // 還原上次的檔名格式後，一併套用到目前清單（下拉顯示什麼，更改檔名就是什麼）
+        if (argArchive != null) OpenArchiveFile(argArchive);   // 命令列帶壓縮檔：直接開啟
     }
 
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
-        _settings.LastPath = _currentDir ?? "";
+        var lastDir = RealCurrentDir();   // 先取：關閉壓縮檔暫存後就查不到了
+        if (!ConfirmArchivesOnClose()) { e.Cancel = true; return; }
+        _settings.LastPath = lastDir ?? "";
         _settings.FilterIndex = Math.Max(0, Array.FindIndex(FilterRadios, r => r.IsChecked == true));
         _settings.FormatName = CurrentFormat?.Title ?? "";
         _settings.Id3v1WriteEncoding = Uni2Tag.Services.Tags.Id3v1Writer.Mode;

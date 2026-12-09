@@ -40,6 +40,16 @@ public static class ShellIcons
         return img;
     }
 
+    static readonly Dictionary<string, BitmapSource?> _byExt = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>依副檔名取得檔案類型的小圖示（例如 .zip）；檔案不必存在。</summary>
+    public static BitmapSource? ForExtension(string ext)
+    {
+        if (!_byExt.TryGetValue(ext, out var img))
+            _byExt[ext] = img = Get("x" + ext, 0x80 /* FILE_ATTRIBUTE_NORMAL */, SHGFI_USEFILEATTRIBUTES);
+        return img;
+    }
+
     static BitmapSource? Get(string path, uint attrs, uint flags)
     {
         var fi = new SHFILEINFO();
