@@ -605,9 +605,12 @@ public partial class MainWindow : Window
     void Tag_Click(object sender, RoutedEventArgs e)
     {
         ExitEdit();
-        var audio = Targets().Where(f => TagService.IsAudio(f.FullPath)).Select(f => f.FullPath).ToList();
-        if (audio.Count == 0) return;
-        new TagEditorWindow(audio) { Owner = this }.ShowDialog();
+        var items = Targets().Where(f => TagService.IsAudio(f.FullPath)).ToList();
+        if (items.Count == 0) return;
+        bool saved = new TagEditorWindow(items.Select(f => f.FullPath)) { Owner = this }.ShowDialog() == true;
+
+        // Tag 改了，依 Tag 產生的新檔名要跟著更新（只重算剛編輯的檔案；「不預設」格式不動手動改過的檔名）
+        if (saved && !string.IsNullOrEmpty(CurrentFormat?.Format)) ApplyFormat(items);
     }
 
     void About_Click(object sender, RoutedEventArgs e) =>
