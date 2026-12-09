@@ -3,6 +3,9 @@
 版號寫在 `Uni2Tag.csproj`（`Version` / `AssemblyVersion` / `FileVersion`），標題列顯示為「Uni2Tag x.y.z」。
 一版一分支（分支名即版號）：改版號 → 在最上方補一節 → commit → push → 由使用者開 PR 合併；tag 在合併後的 `main` 上打（例如 `v1.0.1`）。版號三段：修 bug 加第三段、新功能加第二段、大改版加第一段。
 
+## 1.0.4
+- 修正：用 Tag 編輯器按「確定」存檔後，主頁依 Tag 產生的新檔名沒有更新；現在會對剛編輯的檔案重新套用目前的檔名格式（按「取消」不更新，「不預設」格式不動手動改過的檔名）。
+
 ## 1.0.3
 - 新增單元測試專案 `tests/Uni2Tag.Tests`（xUnit，67 個測試）：檔名範本、FileItem、舊編碼（GBK / Big5 / UTF-8）偵測、繁簡轉換、ID3v1 GBK / Big5 寫入與截斷、連動偏好、MP3 與 FLAC 的 Tag 讀寫。
 - 主專案排除 `tests\**`，避免測試程式碼被編進主程式。
