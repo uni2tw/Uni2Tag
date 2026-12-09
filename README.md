@@ -42,6 +42,7 @@ dotnet publish .\Uni2Tag -c Release -r win-x64 --self-contained true -p:PublishS
 ### 主視窗
 - 左側目錄樹（系統圖示、連接線、+/- 方框；磁碟機顯示為「磁碟名稱 (C:)」，選取目錄後橫向捲動會回到最左）；起始目錄見下方「記住上次狀態」，也可由命令列參數或拖放資料夾指定。
 - 過濾：ALL / MP3 / MPC / OGG（含 .oga、.opus）/ APE / M4A（含 .m4b）（預設 MP3）。
+- **壓縮檔（zip / 7z / rar）**：目錄樹裡的壓縮檔節點（壓縮檔圖示）點選或展開時解壓到暫存資料夾，內部資料夾可展開瀏覽、編輯。編輯的是暫存副本，**不會寫回壓縮檔**；上方提示列的「輸出到資料夾」把整份內容複製到新資料夾（預設：壓縮檔旁、以壓縮檔名命名；已存在且有內容時詢問合併），「放棄」丟掉暫存。有未輸出的編輯時離開程式會詢問。也可拖放壓縮檔或用命令列參數開啟。加密的壓縮檔不支援。
 - 右側雙欄清單：「原始檔名」與「更改檔名」，選取與捲動同步。
 - **更改檔名欄可編輯（單筆）**：點擊該列任何位置（含檔名右側空白處）即進入編輯模式並全選該筆；兩個清單都只能單選；輸入框內不支援文字拖曳；Enter 確認並移到下一列，Esc 還原成原檔名。按工具列或選單的任何功能（改檔名、回復、標籤、批次轉換等）都會先離開編輯模式，回到一般檢視。
 - **改檔名**：僅對「原始檔名 ≠ 更改檔名」的檔案實際改名；失敗的檔案會彙整提示，其餘照改。
@@ -96,8 +97,10 @@ Uni2Tag/
   MainWindow.xaml(.cs)        主視窗
   TagEditorWindow.xaml(.cs)   Tag 編輯器
   Controls/                   GlyphButton（工具列按鈕）、IsLastItemConverter（樹狀虛線）
+  MainWindow.Archive.cs       壓縮檔節點、提示列、輸出
+  ArchiveDialogs.cs           進度視窗、輸出資料夾對話框
   FormatSetupWindow.xaml(.cs) 檔名格式編輯器
-  Services/                   TagService、Tags/（ITagHandler、Id3 / Flac / Generic 處理器）、LegacyTextDecoder、ChineseConverter、ShellIcons、FileItem、AudioTagInfo、AppSettings、FilenameFormats
+  Services/                   ArchiveService（壓縮檔解壓 / 輸出）、TagService、Tags/（ITagHandler、Id3 / Flac / Generic 處理器）、LegacyTextDecoder、ChineseConverter、ShellIcons、FileItem、AudioTagInfo、AppSettings、FilenameFormats
   Assets/                     從舊版 dfm 抽出的工具列圖示與程式圖示
   tests/Uni2Tag.Tests/        單元測試（xUnit；dotnet test tests/Uni2Tag.Tests）
   README.md / Task.md         功能說明 / 待辦清單

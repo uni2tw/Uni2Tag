@@ -13,9 +13,9 @@
     <NoWarn>$(NoWarn);NETSDK1138</NoWarn>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!-- 版號唯一來源：改這裡（Version 三段；Assembly/FileVersion 補第四段 .0），標題列與檔案屬性的版本資訊都會跟著變 -->
-    <Version>1.0.4</Version>
-    <AssemblyVersion>1.0.4.0</AssemblyVersion>
-    <FileVersion>1.0.4.0</FileVersion>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,7 +23,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- GHSA-6c8g-7p36-r338 只影響 SharpCompress 自己的 WriteToDirectory()；本專案不呼叫它，
+         解壓一律自己逐項寫檔並檢查路徑（ArchiveService.SafeDestination）。修正版 0.48.0 的 API 與 net6 不相容，所以維持 0.40.0。 -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-6c8g-7p36-r338" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="OpenCCNET" Version="1.1.0" />
+    <PackageReference Include="SharpCompress" Version="0.40.0" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
   </ItemGroup>
 
