@@ -456,24 +456,15 @@ public partial class TagEditorWindow : Window
 
     void TitleFromFilenameTrim_Click(object sender, RoutedEventArgs e)
     {
-        // 以第一個檔名與其他檔名的共同前綴長度為預設，詢問要消去的字元數
+        // 以所有檔名的共同前綴長度為預設，詢問要消去的字元數（對話框會即時預覽前 3 個）
         var names = _rows.Select(r => Path.GetFileNameWithoutExtension(r.Path)).ToList();
-        int def = CommonPrefixLength(names);
-        var input = Microsoft.VisualBasic.Interaction.InputBox("要消除前頭多少字元長度?", "消除前頭字元", def.ToString());
-        if (!int.TryParse(input, out var n) || n < 0) return;
-        SetTitles(s => s.Length > n ? s[n..].TrimStart(' ', '-', '_', '.') : s);
+        var n = TrimPrefixDialog.Ask(this, names, TitleTrim.CommonPrefixLength(names));
+        if (n == null) return;
+        SetTitles(s => TitleTrim.Apply(s, n.Value));
     }
 
     void TitleCapitalize_Click(object sender, RoutedEventArgs e) =>
         SetTitles(s => Regex.Replace(s, @"\b[a-z]", m => m.Value.ToUpperInvariant()));
-
-    static int CommonPrefixLength(List<string> names)
-    {
-        if (names.Count < 2) return 0;
-        int n = 0;
-        while (names.All(s => s.Length > n) && names.All(s => s[n] == names[0][n])) n++;
-        return n;
-    }
 
     void CopyTag_Click(object sender, RoutedEventArgs e)
     {
