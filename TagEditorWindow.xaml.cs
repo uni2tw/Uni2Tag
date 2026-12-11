@@ -466,6 +466,21 @@ public partial class TagEditorWindow : Window
     void TitleCapitalize_Click(object sender, RoutedEventArgs e) =>
         SetTitles(s => Regex.Replace(s, @"\b[a-z]", m => m.Value.ToUpperInvariant()));
 
+    // ───── 搜尋 ─────
+    /// <summary>用目前畫面上的演出者、曲目、專輯（含尚未存檔的修改）開 Google 搜尋。</summary>
+    void GoogleSearch_Click(object sender, RoutedEventArgs e)
+    {
+        var q = WebSearch.BuildQuery(TbArtist.Text, TbTitle.Text, TbAlbum.Text);
+        if (q.Length == 0)
+        {
+            MessageBox.Show(this, "沒有可搜尋的內容（演出者、曲目、專輯都是空的）。", "Uni2Tag", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        try { WebSearch.Open(WebSearch.GoogleUrl(q)); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        { MessageBox.Show(this, "無法開啟瀏覽器：" + ex.Message, "Uni2Tag", MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
     void CopyTag_Click(object sender, RoutedEventArgs e)
     {
         FieldsToCurrent();

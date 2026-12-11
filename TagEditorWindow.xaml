@@ -81,6 +81,9 @@
                 <MenuItem Header="複製全部 Tag 資料" Click="CopyTag_Click"/>
                 <MenuItem Header="貼上全部 Tag 資料" Click="PasteTag_Click"/>
             </MenuItem>
+            <MenuItem Header="搜尋(_S)">
+                <MenuItem Header="Google 搜尋：演出者 + 曲目 + 專輯" Click="GoogleSearch_Click"/>
+            </MenuItem>
         </Menu>
 
         <Grid>
